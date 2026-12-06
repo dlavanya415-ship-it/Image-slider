@@ -4,27 +4,24 @@ import {
   MultiCardCarousel,
   type MultiCarouselStepMode,
 } from './components/MultiCardCarousel';
-import { ProjectModal, type ProjectModalItem } from './components/ProjectModal';
-import {
-  EDITION_SLIDES,
-  MATERIAL_SLIDES,
-  MULTI_CAROUSEL_CONFIG,
-} from './data/editions';
+import { ProjectModal } from './components/ProjectModal';
+import { MATERIAL_SLIDES } from './data/editions';
+import { CAROUSEL_CONFIG, SLIDES } from './data/slides';
 
 export default function App() {
   // Primary Monographs Multi-Card Carousel configuration
   const [stepMode, setStepMode] = useState<MultiCarouselStepMode>(
-    MULTI_CAROUSEL_CONFIG.defaultStepMode
+    CAROUSEL_CONFIG.defaultStepMode
   );
-  const [loopEnds, setLoopEnds] = useState<boolean>(MULTI_CAROUSEL_CONFIG.defaultLoop);
+  const [loopEnds, setLoopEnds] = useState<boolean>(CAROUSEL_CONFIG.defaultLoop);
   const [desktopColumns, setDesktopColumns] = useState<3 | 4>(4);
 
   // Secondary Material Studies Multi-Card Carousel configuration
   const [materialStepMode, setMaterialStepMode] =
     useState<MultiCarouselStepMode>('page');
 
-  // Detail brief modal state
-  const [selectedBrief, setSelectedBrief] = useState<ProjectModalItem | null>(null);
+  // Footer lightbox index state
+  const [footerLightboxIndex, setFooterLightboxIndex] = useState<number | null>(null);
 
   // Contact form state
   const [name, setName] = useState('');
@@ -52,14 +49,6 @@ export default function App() {
     }),
     []
   );
-
-  const handleOpenBrief = (
-    item: ProjectModalItem,
-    event: React.MouseEvent<HTMLAnchorElement>
-  ) => {
-    event.preventDefault();
-    setSelectedBrief(item);
-  };
 
   const handleInquirySubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -367,13 +356,12 @@ export default function App() {
             </div>
 
             <MultiCardCarousel
-              slides={EDITION_SLIDES}
+              slides={SLIDES}
               stepMode={stepMode}
               loop={loopEnds}
-              autoPlay={MULTI_CAROUSEL_CONFIG.autoPlay}
-              autoPlayIntervalMs={MULTI_CAROUSEL_CONFIG.autoPlayIntervalMs}
+              autoPlay={CAROUSEL_CONFIG.autoPlay}
+              autoPlayIntervalMs={CAROUSEL_CONFIG.autoPlayIntervalMs}
               visibleCounts={editionsVisibleCounts}
-              onCardAction={handleOpenBrief}
               ariaLabel="Architectural monograph editions multi-card carousel"
             />
           </div>
@@ -511,7 +499,6 @@ export default function App() {
               autoPlay={true}
               autoPlayIntervalMs={5800}
               visibleCounts={materialsVisibleCounts}
-              onCardAction={handleOpenBrief}
               ariaLabel="Material assemblies and spatial field studies carousel"
             />
           </div>
@@ -701,11 +688,14 @@ export default function App() {
             <div className="lg:col-span-3 space-y-3">
               <p className="text-xs font-semibold text-zinc-900">Featured Monographs</p>
               <ul className="space-y-2 text-sm text-zinc-600">
-                {EDITION_SLIDES.slice(0, 4).map((item) => (
+                {SLIDES.slice(0, 4).map((item, idx) => (
                   <li key={item.id}>
                     <a
                       href={item.link}
-                      onClick={(e) => handleOpenBrief(item, e)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setFooterLightboxIndex(idx);
+                      }}
                       className="hover:text-zinc-950 transition-colors"
                     >
                       {item.title}
@@ -737,7 +727,12 @@ export default function App() {
         </div>
       </footer>
 
-      <ProjectModal slide={selectedBrief} onClose={() => setSelectedBrief(null)} />
+      <ProjectModal
+        items={SLIDES}
+        activeIndex={footerLightboxIndex}
+        onSelectIndex={setFooterLightboxIndex}
+        onClose={() => setFooterLightboxIndex(null)}
+      />
     </div>
   );
 }
