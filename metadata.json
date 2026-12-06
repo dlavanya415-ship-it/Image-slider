@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Spatial",
+  "description": "Modern responsive architectural showcase and accessible image carousel section.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
